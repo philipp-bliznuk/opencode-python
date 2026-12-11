@@ -3,7 +3,7 @@
 Minimal [OpenCode](https://opencode.ai) V2 config for Python/FastAPI backend work. One ruleset (`AGENTS.md`), four read-mostly subagents, five on-demand skills, two commands. Nothing else.
 
 ```
-AGENTS.md        global standards - caveman mode, no em dash, dir boundary, verification, critic loop, Python/FastAPI/SQLModel rules
+AGENTS.md        global standards - caveman mode, no em dash, dir boundary, smallest complete change, verification, critic loop, Python/FastAPI/SQLModel rules
 opencode.jsonc   provider, policies, permissions, websearch, formatters, compaction
 cli.json         TUI: theme, scroll, diffs, notifications, turn tokens
 agents/          review · debug · tests · critic

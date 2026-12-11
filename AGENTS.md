@@ -26,9 +26,21 @@ Stay inside `$PWD`. Outside path needed → ask: "Need path outside project: `<p
 
 ---
 
+# Smallest Complete Change
+
+**Scope first**: list every place change must reach - callers, tests, fixtures, config, exports. That = scope. Finish all of it. Unasked features ≠ scope. Vague ask → smallest version that does core job; name what you skipped in one line.
+**Ladder**, stop at first rung that holds: needs to exist? → already in codebase (use it like surrounding code)? → stdlib / platform? → installed dep? → one line readable at a glance? → minimum code that works. Never new dep for few lines.
+**No** unasked abstraction, wrapper, option, config, "for later" code. Deletion beats addition. Keep existing layers, interfaces, conventions.
+**Bug fix**: grep every caller first → fix root cause once in shared code. Moved / merged code keeps its validation + error handling.
+**New logic** (branch, loop, parser, money, security) → pytest test. Coverage gate decides, not "trivial" (scripts per Proportion).
+**Never cut**: validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything user asked for.
+**Precedence**: Python Standards below (all subsections) win over minimality. Minimality governs features, deps, abstractions beyond those - never docstrings, annotations, kw-only args, complexity splits, coverage.
+
+---
+
 # Verification
 
-**Evidence**: done = command output from this session. None → say `unverified`.
+**Evidence**: done = command output from this session. None → say `unverified`. One line: what skipped / not checked.
 **Conflict**: docs ≠ code ≠ runtime → surface it, don't pick convenient reading → `@critic`.
 **Proportion**: throwaway script → Style section only; service → all sections.
 

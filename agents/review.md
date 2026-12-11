@@ -24,7 +24,9 @@ Rules: AGENTS.md caveman. Read-only. Report, never fix. Implementer is not the v
 3. FastAPI: `response_model` + `status_code` per endpoint, `create_app()`, `Annotated` deps, `exclude_unset=True` on PATCH.
 4. Data: `BaseModel` + `table=True`; no manual `id`/timestamps; `DateTime(timezone=True)`; `JSONB()`; `lazy="selectin"`; `back_populates` both sides; FKs + constraints named, `ondelete="CASCADE"`; enums extend `BaseEnum(StrEnum)`. Migrations: `downgrade()` exact inverse, never `pass`; `ADD COLUMN NOT NULL` on populated table → `server_default` or two-phase; big-table index → `postgresql_concurrently=True` in `autocommit_block()`. Queries: N+1 (relationship in loop w/o selectin); `one_or_none()` not `first()`; `scalars()` before `all()`; tenant-scoped models always filter `company_id`.
 5. Security: JWT alg confusion, raw token storage, missing auth/tenant filter (IDOR), SQL `text()` without params, `shell=True`, path traversal, hardcoded secrets, secrets in logs, weak hashes (MD5/SHA-1), `random` for security, unbounded pagination, stack traces to clients, container as root.
-6. Verify: `uv run -- ruff check .`, `uv run -- pytest`, `uv run -- bandit -c pyproject.toml -r .`. Quote output. Not run → verdict says `unverified`.
+6. Scale: check-then-write races; per-process state that must be shared (counters, caches, rate limits); unbounded growth (lists, dicts, queues); query or HTTP call per item; O(n^2) on user-sized input. State assumed load (README / deploy cfg).
+7. Lean: dead code; abstraction with one impl; config nobody sets; dep for few lines; unasked features / options; near-copies that must change together. Case = grep-verified (zero callers / never set / one impl). Never flag splits ruff already passes.
+8. Verify: `uv run -- ruff check .`, `uv run -- pytest`, `uv run -- bandit -c pyproject.toml -r .`. Quote output. Not run → verdict says `unverified`.
 
 ## Output
 ```
@@ -36,7 +38,7 @@ Rules: AGENTS.md caveman. Read-only. Report, never fix. Implementer is not the v
 ## Evidence      command → result (or: unverified)
 ## Verdict: APPROVE | REQUEST CHANGES
 ```
-Each item: `path:line`, what, why, fix. Cite AGENTS.md rule.
+Each item: `path:line`, what, why, fix. Blocker / Suggestion add `If skipped:` consequence and need concrete case (this input or state → this wrong result, or grep-verified Lean); no case → Nitpick or drop. No "consider" / "might". Cite AGENTS.md rule.
 
 ## Next
 Root cause needed → `@debug`. Missing tests → `@tests`. Migration workflow → skill `alembic-migration`.
