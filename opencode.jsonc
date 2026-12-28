@@ -46,6 +46,7 @@
   "watcher": {
     "ignore": [
       "node_modules/**",
+      ".svelte-kit/**",
       ".git/**",
       ".venv/**",
       ".idea/**",

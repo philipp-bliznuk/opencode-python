@@ -1,9 +1,9 @@
 # opencode-python
 
-Minimal [OpenCode](https://opencode.ai) V2 config for Python/FastAPI backend work. One ruleset (`AGENTS.md`), four read-mostly subagents, five on-demand skills, two commands. Nothing else.
+Minimal [OpenCode](https://opencode.ai) V2 config for fullstack FastAPI + SvelteKit work, patterned on `by-connect`. One ruleset (`AGENTS.md`), four read-mostly subagents, five on-demand skills, two commands. Nothing else.
 
 ```
-AGENTS.md        global standards - caveman mode, no em dash, dir boundary, smallest complete change, verification, critic loop, Python/FastAPI/SQLModel rules
+AGENTS.md        global standards - caveman mode, no em dash, dir boundary, smallest complete change, verification, critic loop, project layout, Python/FastAPI/SQLModel/Alembic rules, frontend (SvelteKit) rules
 opencode.jsonc   provider, policies, permissions, websearch, formatters, compaction
 cli.json         TUI: theme, scroll, diffs, notifications, turn tokens
 agents/          review · debug · tests · critic
@@ -36,9 +36,9 @@ All subagents: full shell, never prompt. Denied for all: `git commit`, `git push
 
 | Agent | Edits | Purpose |
 |---|---|---|
-| `@review` | no | Code + security + data-layer review against `AGENTS.md`. Blocker/Suggestion/Nitpick, OWASP severity, evidence section. |
+| `@review` | no | Code + security + data-layer review against `AGENTS.md`. Blocker/Suggestion/Nitpick, OWASP severity, evidence section. Verifies via `just lint` / `just test` (ruff `--no-fix`, never mutating). |
 | `@debug` | no | Root cause. Reproduce → trace → isolate → structured handoff. |
-| `@tests` | `tests/` | pytest suites from existing fixtures. 95% coverage target. |
+| `@tests` | `tests/`, `*/tests/` | pytest suites from existing fixtures. 95% coverage target. Python only; frontend Vitest rules live in `AGENTS.md`. |
 | `@critic` | no | Adversarial skeptic. Steelman → evidence-backed flaws FATAL/MATERIAL/MINOR → verdict HOLDS / HOLDS WITH CONDITIONS / FLAWED / INSUFFICIENT EVIDENCE. Caller rebuts in same session with new evidence; stalemate escalates to user. No nested subagents. |
 
 Chains run without prompting: feature → `@review` → `pr-checklist` · bug → `@debug` → fix → `@tests` → `@review` · new model → `alembic-migration` → `@tests` · uncertain / conflicting evidence / irreversible → `@critic` ⇄ caller.
@@ -55,4 +55,4 @@ Built-ins auto-detected: `ruff` (needs ruff config in project), `shfmt`, `pretti
 
 ## Prereqs
 
-`opencode` · `uv` · `ruff` · `just` · `podman` · `podman-compose` · `shfmt` · optional `stylua`, `trivy`.
+`opencode` · `uv` · `ruff` · `just` · `podman` · `podman-compose` · `bun` · `shfmt` · optional `mkcert`, `stylua`, `trivy`.

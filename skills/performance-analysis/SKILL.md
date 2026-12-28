@@ -12,7 +12,7 @@ description: Performance investigation - event loop blocking, N+1, memory leaks,
 | High CPU | Compute in handler | cProfile, offload |
 
 ## Measure first
-Time request with `httpx`; `pg_stat_statements` for slow queries. Record baseline.
+Time request with `httpx2`; `pg_stat_statements` for slow queries. Record baseline.
 
 ## DB
 - N+1: relationship access in loop w/o `selectin`; `db.refresh(obj, ["rel"])` in loop; sequential queries → JOIN.
@@ -20,7 +20,7 @@ Time request with `httpx`; `pg_stat_statements` for slow queries. Record baselin
 - Index: B-tree default · GIN for JSONB/arrays/fulltext · BRIN append-only time-series · partial for constant filters.
 
 ## Async
-`time.sleep` → `asyncio.sleep` · `requests` → `httpx.AsyncClient` · `open()` → `aiofiles` · CPU → `run_in_executor`.
+`time.sleep` → `asyncio.sleep` · `requests` → `httpx2.AsyncClient` · `open()` → `aiofiles` · CPU → `run_in_executor`.
 Find blockers: `loop.slow_callback_duration = 0.1`.
 
 ## Memory

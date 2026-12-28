@@ -1,27 +1,26 @@
 ---
 name: pr-checklist
-description: Pre-merge gate - lint, tests, coverage, security, migration safety, commit hygiene. Load when preparing a PR.
+description: Pre-merge gate - lint, types, tests, coverage, security, migration safety, commit hygiene. Load when preparing a PR.
 ---
 
 All pass or explicitly noted.
 
 ## 1. Quality
 ```bash
-uv run -- ruff check --config pyproject.toml .
-uv run -- ruff format --config pyproject.toml --check .
-uv run -- bandit -c pyproject.toml -r .
-uv run -- pytest
+just lint
+just test
 ```
-Exit 0. No `# noqa`/`# nosec`. Coverage ≥ 95%. No unexplained skips.
+`just lint` = justfile fmt check · `ruff format --check` · `ruff check --no-fix` · `ty check` · `bandit -c pyproject.toml -r backend -q` · `uv audit --locked` · frontend `bun run lint` + `bun run check` + `bun audit`. Never bare `ruff check` here (`fix = true` rewrites files, violations vanish from output).
+Exit 0. Coverage ≥ 95%. No unexplained skips. Suppressions only named `# ruff: ignore[<rule>]` with no code alternative; no blanket `# noqa` / `# nosec` / `# type: ignore`.
 
 ## 2. Types
-Full annotations on new public funcs. No `Any` w/o reason. `X | None`. Type-only imports in `TYPE_CHECKING`.
+Full annotations on new public funcs. No `Any` w/o reason. `X | None`. Runtime imports; `TYPE_CHECKING` only for circular model imports. `ty check` clean, no new `# ty: ignore`.
 
 ## 3. Migrations
-`upgrade head` on clean DB · `downgrade -1` + `upgrade head` round-trip · constraints named · FKs CASCADE · no NOT NULL w/o `server_default` · big-table index CONCURRENTLY.
+`just migration-check` clean · `upgrade head` on clean DB · `downgrade -1` + `upgrade head` round-trip · names match `NAMING_CONVENTION` · FKs CASCADE · no NOT NULL w/o `server_default` · big-table index CONCURRENTLY.
 
 ## 4. Security
-No hardcoded secrets · no raw SQL strings · auth on new endpoints · no `print` · `uv lock` no new CVEs.
+No hardcoded secrets · no raw SQL strings · auth on new endpoints · no `print` · `uv audit --locked` + `bun audit` clean · `.env*` untouched.
 
 ## 5. Commits
 Conventional Commits · rebased, no merge/WIP/fixup · atomic.
@@ -34,4 +33,4 @@ Conventional Commits · rebased, no merge/WIP/fixup · atomic.
 ## Notes
 ```
 
-## 7. `just check` → green → open PR.
+## 7. `just lint && just test` → green → open PR.
