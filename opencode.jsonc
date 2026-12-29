@@ -62,8 +62,9 @@
     ],
   },
 
-  // Auto-compaction ceiling = window - buffer. 1M models -> 200K. Not clamped: a 200K model would compact every turn.
-  "compaction": { "keep": { "tokens": 30000 }, "buffer": 800000 },
+  // Auto-compaction ceiling = window - buffer. Percent form tracks catalog window changes; a token count
+  // >= window is silently ignored (default 15% applies). Bedrock Claude = 432K -> compacts at ~216K.
+  "compaction": { "keep": { "tokens": 30000 }, "buffer": "50%" },
 
   "update": "notify",
 }

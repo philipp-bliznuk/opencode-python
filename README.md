@@ -47,7 +47,7 @@ Chains run without prompting: feature → `@review` → `pr-checklist` · bug �
 
 ## Compaction
 
-Native V2 compaction only, no plugins. Ceiling = model window - `compaction.buffer`; `buffer: 800000` triggers at ~200K on the 1M Claude models, keeping `keep.tokens: 30000` of recent turns verbatim beside the summary. Not clamped: on a 200K-window model it compacts every turn, so stay on 1M models. Force manually: `opencode api post /api/session/<id>/compact --data '{}'`.
+Native V2 compaction only, no plugins. Ceiling = model window - `compaction.buffer`; `buffer: "50%"` triggers at ~216K on the 432K Bedrock Claude models, keeping `keep.tokens: 30000` of recent turns verbatim beside the summary. Percent form so the ceiling follows catalog window changes; a token-count buffer >= window is silently ignored and the 15% default applies. Force manually: `opencode api post /api/session/<id>/compact --data '{}'`.
 
 ## Formatters
 
